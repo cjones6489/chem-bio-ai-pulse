@@ -13,7 +13,7 @@ export default async function WatchlistPage() {
   const [accounts, pulses] = await Promise.all([getWatchlist(), getPulses()]);
   const topicPulses = pulses.filter((pulse) => pulse.feedType !== "rollup");
   const grouped = topicPulses.map((pulse) => ({
-    key: pulse.slug,
+    key: `topic:${pulse.slug}`,
     name: pulse.name,
     accounts: accounts.filter((account) => account.pulseSlug === pulse.slug),
   }));
@@ -22,7 +22,7 @@ export default async function WatchlistPage() {
 
   if (unmatched.length > 0) {
     grouped.push({
-      key: "unassigned",
+      key: "fallback:unassigned",
       name: "Unassigned",
       accounts: unmatched,
     });

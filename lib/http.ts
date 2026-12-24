@@ -12,6 +12,16 @@ export const cacheHeaders = {
   "Vercel-CDN-Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
 };
 
+const noStoreHeaders = {
+  "Cache-Control": "no-store",
+  "CDN-Cache-Control": "no-store",
+  "Vercel-CDN-Cache-Control": "no-store",
+};
+
+function headersForStatus(status: number) {
+  return status >= 400 ? noStoreHeaders : cacheHeaders;
+}
+
 export function databaseErrorResponse(kind: "json" | "text" = "json"): Response {
   if (kind === "text") {
     return textResponse("Database query failed.", "text/plain; charset=utf-8", 503);
@@ -32,7 +42,7 @@ export function jsonResponse(body: unknown, status = 200): Response {
     status,
     headers: {
       ...corsHeaders,
-      ...cacheHeaders,
+      ...headersForStatus(status),
     },
   });
 }
@@ -42,7 +52,7 @@ export function textResponse(body: string, contentType: string, status = 200): R
     status,
     headers: {
       ...corsHeaders,
-      ...cacheHeaders,
+      ...headersForStatus(status),
       "Content-Type": contentType,
     },
   });

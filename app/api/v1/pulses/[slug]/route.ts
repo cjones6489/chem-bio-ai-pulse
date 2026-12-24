@@ -1,4 +1,5 @@
 import { API_VERSION, databaseErrorResponse, generatedAt, jsonResponse, optionsResponse } from "@/lib/http";
+import { ALL_LIMIT } from "@/lib/limits";
 import { getPulse, getSignals, selectPulseSignals } from "@/lib/queries";
 import { toApiSignal } from "@/lib/serialize";
 
@@ -20,7 +21,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
       );
     }
 
-    const items = selectPulseSignals(pulse, await getSignals()).map(toApiSignal);
+    const items = selectPulseSignals(pulse, await getSignals()).slice(0, ALL_LIMIT).map(toApiSignal);
 
     return jsonResponse({
       apiVersion: API_VERSION,

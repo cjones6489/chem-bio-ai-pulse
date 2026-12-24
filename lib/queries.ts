@@ -285,7 +285,13 @@ export const getPulse = cache(async (slug: string): Promise<Pulse | null> => {
     `) as SqlRow[];
 
     const row = rows[0];
-    return row ? mapPulse(row) : null;
+    if (!row) {
+      return null;
+    }
+
+    const pulse = mapPulse(row);
+    pulse.signalCount = selectPulseSignals(pulse, await getSignals()).length;
+    return pulse;
   });
 });
 
