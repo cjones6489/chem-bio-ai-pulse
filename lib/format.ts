@@ -45,13 +45,17 @@ export function toIso(value: unknown): string | null {
   }
 
   const date = new Date(String(value));
-  return Number.isNaN(date.getTime()) ? String(value) : date.toISOString();
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-export function rfc822(value: string | null | undefined): string {
-  const date = value ? new Date(value) : new Date();
+export function rfc822(value: string | null | undefined): string | null {
+  if (!value) {
+    return null;
+  }
+
+  const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
-    return new Date().toUTCString();
+    return null;
   }
   return date.toUTCString();
 }

@@ -8,7 +8,24 @@ export const corsHeaders = {
 
 export const cacheHeaders = {
   "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+  "CDN-Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+  "Vercel-CDN-Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
 };
+
+export function databaseErrorResponse(kind: "json" | "text" = "json"): Response {
+  if (kind === "text") {
+    return textResponse("Database query failed.", "text/plain; charset=utf-8", 503);
+  }
+
+  return jsonResponse(
+    {
+      apiVersion: API_VERSION,
+      generatedAt: generatedAt(),
+      error: "Database query failed",
+    },
+    503,
+  );
+}
 
 export function jsonResponse(body: unknown, status = 200): Response {
   return Response.json(body, {

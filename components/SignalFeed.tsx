@@ -42,6 +42,7 @@ export function SignalFeed({ signals, pulses, signalTypes }: SignalFeedProps) {
         signal.authorHandle,
         signal.authorName,
         signal.pulseName,
+        signal.suggestedNextStep,
       ]
         .filter(Boolean)
         .join(" ")

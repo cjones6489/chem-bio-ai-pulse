@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { withDb } from "@/lib/db";
 import { comparePublishedDesc, relevanceRank, toIso } from "@/lib/format";
 import type {
@@ -5,6 +6,7 @@ import type {
   DashboardStats,
   OpportunityCluster,
   Pulse,
+  Relevance,
   Signal,
   SignalFilters,
   WatchlistAccount,
@@ -27,6 +29,10 @@ function asNumber(value: unknown): number | null {
   }
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+function asRelevance(value: unknown): Relevance | null {
+  return value === "High" || value === "Medium" || value === "Low" ? value : null;
 }
 
 function asBoolean(value: unknown, fallback = false): boolean {
@@ -81,7 +87,7 @@ function mapSignal(row: SqlRow, clusters: ClusterRef[] = []): Signal {
     synopsis: asString(row.synopsis),
     labAngle: asString(row.lab_angle),
     signalType: asString(row.signal_type),
-    relevance: asString(row.relevance),
+    relevance: asRelevance(row.relevance),
     suggestedNextStep: asString(row.suggested_next_step),
     primarySourceUrl: asString(row.primary_source_url),
     primarySourceStatus: asString(row.primary_source_status),
@@ -176,7 +182,7 @@ export function selectPulseSignals(pulse: Pulse, signals: Signal[]): Signal[] {
     .sort((a, b) => comparePublishedDesc(a.publishedAt, b.publishedAt));
 }
 
-async function loadClusterMap(): Promise<Map<string, ClusterRef[]>> {
+const loadClusterMap = cache(async (): Promise<Map<string, ClusterRef[]>> => {
   return withDb(new Map<string, ClusterRef[]>(), async (sql) => {
     const rows = (await sql`
       SELECT sc.signal_id, oc.slug, oc.name
@@ -194,9 +200,9 @@ async function loadClusterMap(): Promise<Map<string, ClusterRef[]>> {
     }
     return map;
   });
-}
+});
 
-export async function getSignals(): Promise<Signal[]> {
+export const getSignals = cache(async (): Promise<Signal[]> => {
   const clusterMap = await loadClusterMap();
 
   return withDb([] as Signal[], async (sql) => {
@@ -231,9 +237,25 @@ export async function getSignals(): Promise<Signal[]> {
 
     return rows.map((row) => mapSignal(row, clusterMap.get(String(row.id)) ?? []));
   });
-}
+});
 
-export async function getPulses(): Promise<Pulse[]> {
+export const getPulseCatalog = cache(async (): Promise<Array<Pick<Pulse, "slug" | "name">>> => {
+  return withDb([] as Array<Pick<Pulse, "slug" | "name">>, async (sql) => {
+    const rows = (await sql`
+      SELECT slug, name
+      FROM pulses
+      WHERE active IS DISTINCT FROM false
+      ORDER BY sort_order NULLS LAST, name
+    `) as SqlRow[];
+
+    return rows.map((row) => ({
+      slug: String(row.slug),
+      name: String(row.name),
+    }));
+  });
+});
+
+export const getPulses = cache(async (): Promise<Pulse[]> => {
   const signals = await getSignals();
 
   return withDb([] as Pulse[], async (sql) => {
@@ -250,14 +272,24 @@ export async function getPulses(): Promise<Pulse[]> {
       return pulse;
     });
   });
-}
+});
 
-export async function getPulse(slug: string): Promise<Pulse | null> {
-  const pulses = await getPulses();
-  return pulses.find((pulse) => pulse.slug === slug) ?? null;
-}
+export const getPulse = cache(async (slug: string): Promise<Pulse | null> => {
+  return withDb(null as Pulse | null, async (sql) => {
+    const rows = (await sql`
+      SELECT slug, name, description, x_list_id, feed_type, sort_order, active, created_at
+      FROM pulses
+      WHERE slug = ${slug}
+        AND active IS DISTINCT FROM false
+      LIMIT 1
+    `) as SqlRow[];
 
-export async function getClusters(): Promise<OpportunityCluster[]> {
+    const row = rows[0];
+    return row ? mapPulse(row) : null;
+  });
+});
+
+export const getClusters = cache(async (): Promise<OpportunityCluster[]> => {
   const signals = await getSignals();
   const signalsById = new Map(signals.map((signal) => [signal.id, signal]));
 
@@ -308,9 +340,9 @@ export async function getClusters(): Promise<OpportunityCluster[]> {
       };
     });
   });
-}
+});
 
-export async function getWatchlist(): Promise<WatchlistAccount[]> {
+export const getWatchlist = cache(async (): Promise<WatchlistAccount[]> => {
   return withDb([] as WatchlistAccount[], async (sql) => {
     const rows = (await sql`
       SELECT
@@ -326,7 +358,10 @@ export async function getWatchlist(): Promise<WatchlistAccount[]> {
       FROM watchlist_accounts w
       LEFT JOIN pulses p ON p.slug = w.pulse_slug
       WHERE w.active IS DISTINCT FROM false
-      ORDER BY p.sort_order NULLS LAST, w.priority_tier, w.handle
+      ORDER BY
+        p.sort_order NULLS LAST,
+        CASE w.priority_tier WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 WHEN 'Low' THEN 3 ELSE 4 END,
+        w.handle
     `) as SqlRow[];
 
     return rows.map((row) => ({
@@ -341,9 +376,9 @@ export async function getWatchlist(): Promise<WatchlistAccount[]> {
       addedAt: toIso(row.added_at),
     }));
   });
-}
+});
 
-export async function getDashboardStats(): Promise<DashboardStats> {
+export const getDashboardStats = cache(async (): Promise<DashboardStats> => {
   return withDb(
     { signalCount: 0, clusterCount: 0, watchlistCount: 0, lastUpdated: null },
     async (sql) => {
@@ -368,9 +403,9 @@ export async function getDashboardStats(): Promise<DashboardStats> {
       };
     },
   );
-}
+});
 
-export async function getSignalTypes(): Promise<string[]> {
+export const getSignalTypes = cache(async (): Promise<string[]> => {
   const signals = await getSignals();
   return [...new Set(signals.map((signal) => signal.signalType).filter((value): value is string => Boolean(value)))].sort();
-}
+});

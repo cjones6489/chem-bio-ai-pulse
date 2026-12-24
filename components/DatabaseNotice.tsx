@@ -1,8 +1,19 @@
-import { isDatabaseConfigured } from "@/lib/db";
+import { getDatabaseHealth } from "@/lib/db";
 
-export function DatabaseNotice() {
-  if (isDatabaseConfigured()) {
+export async function DatabaseNotice() {
+  const health = await getDatabaseHealth();
+
+  if (health === "ok") {
     return null;
+  }
+
+  if (health === "error") {
+    return (
+      <div className="mb-6 border border-rule bg-paper-raised px-4 py-3 text-sm text-muted">
+        Live data could not be loaded from the database. The connection string is set, but the query
+        failed. Check Neon availability and try again.
+      </div>
+    );
   }
 
   return (

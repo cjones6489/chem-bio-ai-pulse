@@ -1,38 +1,42 @@
-import { API_VERSION, generatedAt, jsonResponse, optionsResponse } from "@/lib/http";
+import { API_VERSION, databaseErrorResponse, generatedAt, jsonResponse, optionsResponse } from "@/lib/http";
 import { getPulse, getSignals, selectPulseSignals } from "@/lib/queries";
 import { toApiSignal } from "@/lib/serialize";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, context: { params: Promise<{ slug: string }> }) {
-  const { slug } = await context.params;
-  const pulse = await getPulse(slug);
+  try {
+    const { slug } = await context.params;
+    const pulse = await getPulse(slug);
 
-  if (!pulse) {
-    return jsonResponse(
-      {
-        apiVersion: API_VERSION,
-        generatedAt: generatedAt(),
-        error: `Unknown pulse slug: ${slug}`,
+    if (!pulse) {
+      return jsonResponse(
+        {
+          apiVersion: API_VERSION,
+          generatedAt: generatedAt(),
+          error: `Unknown pulse slug: ${slug}`,
+        },
+        404,
+      );
+    }
+
+    const items = selectPulseSignals(pulse, await getSignals()).map(toApiSignal);
+
+    return jsonResponse({
+      apiVersion: API_VERSION,
+      generatedAt: generatedAt(),
+      pulse: {
+        slug: pulse.slug,
+        name: pulse.name,
+        description: pulse.description,
+        feedType: pulse.feedType,
       },
-      404,
-    );
+      count: items.length,
+      items,
+    });
+  } catch {
+    return databaseErrorResponse();
   }
-
-  const items = selectPulseSignals(pulse, await getSignals()).map(toApiSignal);
-
-  return jsonResponse({
-    apiVersion: API_VERSION,
-    generatedAt: generatedAt(),
-    pulse: {
-      slug: pulse.slug,
-      name: pulse.name,
-      description: pulse.description,
-      feedType: pulse.feedType,
-    },
-    count: items.length,
-    items,
-  });
 }
 
 export async function OPTIONS() {

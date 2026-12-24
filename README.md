@@ -15,7 +15,9 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-If `DATABASE_URL` is missing, pages and APIs still render with empty catalogs so `next build` can succeed in CI.
+If `DATABASE_URL` is missing, catalog pages and list APIs still render with empty results so `next build` can succeed in CI. Slug-specific pulse pages, JSON endpoints, and RSS feeds return not found until the pulse catalog can be loaded.
+
+Requires Node.js 20.9 or later.
 
 ## Environment variables
 

@@ -14,12 +14,13 @@ export function buildRssFeed(options: {
         .filter(Boolean)
         .join("\n\n");
       const link = signal.xUrl || signal.primarySourceUrl || options.link;
+      const pubDate = rfc822(signal.publishedAt) ?? rfc822(signal.firstSeenAt);
+      const pubDateXml = pubDate ? `\n      <pubDate>${escapeXml(pubDate)}</pubDate>` : "";
 
       return `    <item>
       <title>${escapeXml(signal.title)}</title>
       <link>${escapeXml(link)}</link>
-      <guid isPermaLink="false">${escapeXml(signal.id)}</guid>
-      <pubDate>${escapeXml(rfc822(signal.publishedAt))}</pubDate>
+      <guid isPermaLink="false">${escapeXml(signal.id)}</guid>${pubDateXml}
       <description>${escapeXml(description)}</description>
     </item>`;
     })

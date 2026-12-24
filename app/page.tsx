@@ -3,6 +3,7 @@ import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { PulseGrid } from "@/components/PulseGrid";
 import { SignalFeed } from "@/components/SignalFeed";
 import { formatDateTime } from "@/lib/format";
+import { HOME_FEED_LIMIT } from "@/lib/limits";
 import { getClusters, getDashboardStats, getPulses, getSignalTypes, getSignals } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ export default async function HomePage() {
       </section>
 
       <section>
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">Topic pulses</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">Pulses</p>
         <h2 className="mt-1 font-serif text-3xl">Follow a lane of the field</h2>
         <div className="mt-5">
           <PulseGrid pulses={pulses} />
@@ -61,7 +62,16 @@ export default async function HomePage() {
       <section>
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">Signals feed</p>
         <h2 className="mt-1 mb-5 font-serif text-3xl">Latest ranked items</h2>
-        <SignalFeed signals={signals} pulses={pulses} signalTypes={signalTypes} />
+        {signals.length > HOME_FEED_LIMIT ? (
+          <p className="mb-4 text-sm text-muted">
+            Showing the newest {HOME_FEED_LIMIT} signals. Use{" "}
+            <a href="/api/v1/all.json" className="text-accent hover:underline">
+              /api/v1/all.json
+            </a>{" "}
+            for a larger filtered window.
+          </p>
+        ) : null}
+        <SignalFeed signals={signals.slice(0, HOME_FEED_LIMIT)} pulses={pulses} signalTypes={signalTypes} />
       </section>
 
       <ClusterPreview clusters={clusters} />

@@ -13,6 +13,11 @@ export function ClusterPreview({ clusters }: { clusters: OpportunityCluster[] })
           View all clusters
         </Link>
       </div>
+      {clusters.length === 0 ? (
+        <p className="border border-rule bg-paper-raised px-4 py-6 text-sm text-muted">
+          No opportunity clusters are available.
+        </p>
+      ) : (
       <div className="grid gap-3 md:grid-cols-2">
         {clusters.map((cluster) => (
           <Link
@@ -31,6 +36,7 @@ export function ClusterPreview({ clusters }: { clusters: OpportunityCluster[] })
           </Link>
         ))}
       </div>
+      )}
     </section>
   );
 }

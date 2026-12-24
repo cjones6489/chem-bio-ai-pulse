@@ -52,11 +52,13 @@ HTML views:
 
 ${schemaLines}
 
-JSON list payloads use:
+Signal list payloads (latest.json, all.json, and pulses/{slug}.json) use:
 - apiVersion: "1.0"
 - generatedAt: ISO-8601 timestamp
 - count: number of items
 - items: array of signal objects
+
+Catalog payloads use pulses for /api/v1/pulses.json and clusters for /api/v1/clusters.json.
 
 ## How to fetch a personalized chem/bio lab briefing
 

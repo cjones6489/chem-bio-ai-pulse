@@ -57,7 +57,8 @@ export default async function PulsePage({ params }: { params: Promise<{ slug: st
           </a>
         </div>
       </header>
-      <div className="grid gap-4">
+      <section className="space-y-4">
+        <h2 className="font-serif text-2xl">Signals</h2>
         {signals.length === 0 ? (
           <p className="border border-rule bg-paper-raised px-4 py-6 text-sm text-muted">
             No signals are currently assigned to this pulse.
@@ -65,7 +66,7 @@ export default async function PulsePage({ params }: { params: Promise<{ slug: st
         ) : (
           signals.map((signal) => <SignalCard key={signal.id} signal={signal} />)
         )}
-      </div>
+      </section>
     </div>
   );
 }

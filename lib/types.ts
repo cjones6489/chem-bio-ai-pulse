@@ -26,7 +26,7 @@ export type Signal = {
   synopsis: string | null;
   labAngle: string | null;
   signalType: string | null;
-  relevance: Relevance | string | null;
+  relevance: Relevance | null;
   suggestedNextStep: string | null;
   primarySourceUrl: string | null;
   primarySourceStatus: string | null;
@@ -89,7 +89,7 @@ export type ApiSignalItem = {
   synopsis: string | null;
   labAngle: string | null;
   signalType: string | null;
-  relevance: string | null;
+  relevance: Relevance | null;
   suggestedNextStep: string | null;
   pulseSlug: string | null;
   pulseName: string | null;
