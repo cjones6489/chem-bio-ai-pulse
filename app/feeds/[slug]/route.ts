@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/lib/brand";
 import { databaseErrorResponse, optionsResponse, requestOrigin, textResponse } from "@/lib/http";
 import { RSS_LIMIT } from "@/lib/limits";
 import { getPulse, getSignals, selectPulseSignals } from "@/lib/queries";
@@ -19,7 +20,7 @@ export async function GET(request: Request, context: { params: Promise<{ slug: s
 
     return textResponse(
       buildRssFeed({
-        title: `${pulse.name} · Chem & Bio AI Pulse`,
+        title: `${pulse.name} · ${SITE_NAME}`,
         description: pulse.description ?? `Signals for the ${pulse.name} pulse.`,
         link: `${origin}/pulses/${pulse.slug}`,
         feedUrl: `${origin}/feeds/${pulse.slug}.xml`,

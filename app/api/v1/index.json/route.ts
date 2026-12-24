@@ -7,6 +7,7 @@ import {
   requestOrigin,
 } from "@/lib/http";
 import { ITEM_SCHEMA } from "@/lib/serialize";
+import { SITE_NAME } from "@/lib/brand";
 import { getPulseCatalog } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -19,8 +20,9 @@ export async function GET(request: Request) {
     return jsonResponse({
       apiVersion: API_VERSION,
       generatedAt: generatedAt(),
-      name: "Chem & Bio AI Pulse",
-      description: "Open read-only API for AI chemistry, biology, and autonomous lab intelligence.",
+      name: SITE_NAME,
+      description:
+        "Open read-only API for Chemistry & Biology intelligence, covering breakthroughs, bottlenecks, and autonomous-lab opportunities.",
       documentation: `${origin}/llms.txt`,
       endpoints: {
         index: `${origin}/api/v1/index.json`,

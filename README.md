@@ -1,6 +1,8 @@
-# Chem & Bio AI Pulse
+# Chem & Bio Pulse
 
-Public intelligence dashboard and open JSON/RSS API for AI chemistry, biology, and autonomous labs.
+Public intelligence dashboard and open JSON/RSS API for chemistry and biology breakthroughs, bottlenecks, and autonomous-lab opportunities.
+
+The public site is branded **Chem & Bio Pulse**. The repository, npm package, and Vercel project remain `chem-bio-ai-pulse`. Core pulses include AI Chemistry & Materials, AI Biology & Drug Discovery, and Autonomous Labs, inside a broader Chemistry & Biology hub that also covers Bench & Synthetic Chemistry, Wet-Lab Biology & Assays, Computational Chem & Bio, and Pharma & Chemical Ops.
 
 The site reads live data from an existing Neon Postgres database. It does not write to the database.
 
