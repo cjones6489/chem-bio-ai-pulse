@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/brand";
 
 const NAV = [
   { href: "/", label: "Signals" },
@@ -18,7 +19,7 @@ export function SiteHeader() {
             Open intelligence feed
           </p>
           <Link href="/" className="mt-1 block font-serif text-3xl tracking-tight text-ink sm:text-4xl">
-            Chem & Bio AI Pulse
+            {SITE_NAME}
           </Link>
         </div>
         <nav className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">

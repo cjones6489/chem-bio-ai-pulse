@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/lib/brand";
 import { databaseErrorResponse, optionsResponse, requestOrigin, textResponse } from "@/lib/http";
 import { RSS_LIMIT } from "@/lib/limits";
 import { getSignals } from "@/lib/queries";
@@ -12,8 +13,9 @@ export async function GET(request: Request) {
 
     return textResponse(
       buildRssFeed({
-        title: "Chem & Bio AI Pulse",
-        description: "Latest signals across AI chemistry, biology, and autonomous labs.",
+        title: SITE_NAME,
+        description:
+          "Latest chemistry and biology signals covering breakthroughs, bottlenecks, and autonomous-lab opportunities.",
         link: origin,
         feedUrl: `${origin}/feeds/all.xml`,
         items,

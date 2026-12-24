@@ -2,6 +2,7 @@ import { ClusterPreview } from "@/components/ClusterPreview";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { PulseGrid } from "@/components/PulseGrid";
 import { SignalFeed } from "@/components/SignalFeed";
+import { SITE_HERO } from "@/lib/brand";
 import { formatDateTime } from "@/lib/format";
 import { HOME_FEED_LIMIT } from "@/lib/limits";
 import { getClusters, getDashboardStats, getPulses, getSignalTypes, getSignals } from "@/lib/queries";
@@ -22,10 +23,7 @@ export default async function HomePage() {
       <DatabaseNotice />
 
       <section className="border-b border-rule pb-8">
-        <p className="max-w-3xl text-lg leading-8 text-muted">
-          A public briefing desk for AI chemistry, biology, and autonomous labs. Signals are drawn
-          from tracked X accounts and primary sources, then grouped into opportunity clusters.
-        </p>
+        <p className="max-w-3xl text-lg leading-8 text-muted">{SITE_HERO}</p>
         <dl className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
           <Stat label="Signals" value={String(stats.signalCount)} />
           <Stat label="Clusters" value={String(stats.clusterCount)} />

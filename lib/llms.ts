@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/lib/brand";
 import type { Pulse } from "@/lib/types";
 import { ITEM_SCHEMA } from "@/lib/serialize";
 
@@ -16,9 +17,9 @@ export function buildLlmsTxt(origin: string, pulses: Pulse[]): string {
     .map(([key, description]) => `- ${key}: ${description}`)
     .join("\n");
 
-  return `# Chem & Bio AI Pulse
+  return `# ${SITE_NAME}
 
-Chem & Bio AI Pulse is a public intelligence feed for AI chemistry, biology, and autonomous labs. It publishes ranked signals, opportunity clusters, and a watchlist of tracked X accounts.
+${SITE_NAME} is a public Chemistry & Biology intelligence hub. It publishes ranked signals, opportunity clusters, and a watchlist of tracked X accounts covering general chemistry and biology breakthroughs and bottlenecks, with an autonomous-lab opportunity lens. Core pulses include AI Chemistry & Materials, AI Biology & Drug Discovery, and Autonomous Labs, alongside Bench & Synthetic Chemistry, Wet-Lab Biology & Assays, Computational Chem & Bio, and Pharma & Chemical Ops.
 
 This file is written for AI agents and Grok Bots. All JSON and RSS endpoints are read-only, CORS-open, and return live data from Neon Postgres.
 
@@ -62,7 +63,7 @@ Catalog payloads use pulses for /api/v1/pulses.json and clusters for /api/v1/clu
 
 ## How to fetch a personalized chem/bio lab briefing
 
-1. Read ${origin}/api/v1/pulses.json and choose the pulse that matches the lab: autonomous-labs, process-chemistry, ai-chemistry-materials, ai-biology-drug-discovery, papers-preprints, or investors-grants.
+1. Read ${origin}/api/v1/pulses.json and choose the pulse that matches the work: autonomous-labs, process-chemistry, ai-chemistry-materials, ai-biology-drug-discovery, bench-synthetic-chemistry, wet-lab-biology-assays, computational-chem-bio, pharma-chemical-ops, papers-preprints, or investors-grants.
 2. Fetch ${origin}/api/v1/pulses/{slug}.json for that topic, or ${origin}/api/v1/latest.json for a cross-pulse scan.
 3. Prefer High relevance items first. Read labAngle and suggestedNextStep before the synopsis.
 4. For a daily operator brief, use pulse=morning-brief or GET ${origin}/api/v1/pulses/morning-brief.json.
