@@ -1,0 +1,34 @@
+import { API_VERSION, generatedAt, jsonResponse, optionsResponse, requestOrigin } from "@/lib/http";
+import { ITEM_SCHEMA } from "@/lib/serialize";
+import { getPulses } from "@/lib/queries";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request: Request) {
+  const origin = requestOrigin(request);
+  const pulses = await getPulses();
+
+  return jsonResponse({
+    apiVersion: API_VERSION,
+    generatedAt: generatedAt(),
+    name: "Chem & Bio AI Pulse",
+    description: "Open read-only API for AI chemistry, biology, and autonomous lab intelligence.",
+    documentation: `${origin}/llms.txt`,
+    endpoints: {
+      index: `${origin}/api/v1/index.json`,
+      latest: `${origin}/api/v1/latest.json`,
+      pulses: `${origin}/api/v1/pulses.json`,
+      pulse: `${origin}/api/v1/pulses/{slug}.json`,
+      clusters: `${origin}/api/v1/clusters.json`,
+      all: `${origin}/api/v1/all.json?q=&pulse=&relevance=`,
+      rssAll: `${origin}/feeds/all.xml`,
+      rssPulse: `${origin}/feeds/{slug}.xml`,
+    },
+    pulses: pulses.map((pulse) => pulse.slug),
+    itemSchema: ITEM_SCHEMA,
+  });
+}
+
+export async function OPTIONS() {
+  return optionsResponse();
+}

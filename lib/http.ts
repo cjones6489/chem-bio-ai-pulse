@@ -1,0 +1,51 @@
+export const API_VERSION = "1.0";
+
+export const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
+export const cacheHeaders = {
+  "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+};
+
+export function jsonResponse(body: unknown, status = 200): Response {
+  return Response.json(body, {
+    status,
+    headers: {
+      ...corsHeaders,
+      ...cacheHeaders,
+    },
+  });
+}
+
+export function textResponse(body: string, contentType: string, status = 200): Response {
+  return new Response(body, {
+    status,
+    headers: {
+      ...corsHeaders,
+      ...cacheHeaders,
+      "Content-Type": contentType,
+    },
+  });
+}
+
+export function optionsResponse(): Response {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      ...corsHeaders,
+      ...cacheHeaders,
+    },
+  });
+}
+
+export function generatedAt(): string {
+  return new Date().toISOString();
+}
+
+export function requestOrigin(request: Request): string {
+  const url = new URL(request.url);
+  return `${url.protocol}//${url.host}`;
+}
